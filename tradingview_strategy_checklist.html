@@ -1,0 +1,411 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Mono',monospace,var(--font-sans)}
+.tv-panel{background:#131722;border-radius:4px;overflow:hidden;width:100%;max-width:420px;margin:0 auto;border:1px solid #2a2e39;font-family:'Courier New',monospace}
+.tv-header{background:#1e222d;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a2e39}
+.tv-title{color:#d1d4dc;font-size:12px;font-weight:700;letter-spacing:0.5px;display:flex;align-items:center;gap:6px}
+.tv-dot{width:8px;height:8px;border-radius:50%;background:#f23645;display:inline-block}
+.tv-dot.green{background:#26a69a}
+.tv-signal-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:1px}
+.badge-wait{background:#2a2e39;color:#787b86}
+.badge-long{background:#0d3d2e;color:#26a69a;border:1px solid #26a69a}
+.badge-short{background:#3d0d0d;color:#f23645;border:1px solid #f23645}
+.tv-tabs{display:flex;background:#161a25;border-bottom:1px solid #2a2e39}
+.tv-tab{flex:1;padding:7px 0;text-align:center;font-size:11px;color:#787b86;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:0.3px;transition:color 0.15s}
+.tv-tab.active{color:#d1d4dc;border-bottom:2px solid #2962ff}
+.tv-tab:hover:not(.active){color:#d1d4dc}
+.tv-body{padding:12px}
+.section-label{font-size:9px;color:#787b86;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2e39}
+.check-row{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:3px;cursor:pointer;transition:background 0.1s;margin-bottom:2px;border:1px solid transparent}
+.check-row:hover{background:#1e222d}
+.check-row.active-row{background:#0d1f14;border-color:#26a69a22}
+.check-row.active-row.bear{background:#1f0d0d;border-color:#f2364522}
+.check-box{width:16px;height:16px;border-radius:2px;border:1.5px solid #363a45;background:#1e222d;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;cursor:pointer}
+.check-box.checked{background:#26a69a;border-color:#26a69a}
+.check-box.checked.bear{background:#f23645;border-color:#f23645}
+.check-box svg{display:none}
+.check-box.checked svg{display:block}
+.check-label{font-size:11px;color:#787b86;flex:1;line-height:1.4;transition:color 0.15s;letter-spacing:0.2px}
+.check-row.active-row .check-label{color:#d1d4dc}
+.check-status{font-size:9px;font-weight:700;letter-spacing:0.8px;padding:1px 5px;border-radius:2px;flex-shrink:0}
+.st-ok{background:#0d3d2e;color:#26a69a}
+.st-ko{background:#3d0d0d;color:#f23645}
+.st-wait{background:#2a2e39;color:#787b86}
+.tv-divider{height:1px;background:#2a2e39;margin:10px 0}
+.score-bar-wrap{margin:10px 0 6px}
+.score-bar-bg{height:4px;background:#2a2e39;border-radius:2px;overflow:hidden}
+.score-bar-fill{height:4px;border-radius:2px;transition:width 0.4s,background 0.4s}
+.score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.score-label{font-size:10px;color:#787b86;letter-spacing:0.5px}
+.score-val{font-size:13px;font-weight:700;color:#d1d4dc}
+.verdict-box{border-radius:3px;padding:10px 12px;margin-top:10px;border:1px solid #2a2e39;text-align:center}
+.verdict-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.verdict-main{font-size:16px;font-weight:700;letter-spacing:2px}
+.v-wait{background:#1a1d27;color:#787b86}
+.v-wait .verdict-title{color:#4c5060}
+.v-long{background:#0a2419;border-color:#26a69a55;color:#26a69a}
+.v-long .verdict-title{color:#1d7a6a}
+.v-short{background:#240a0a;border-color:#f2364555;color:#f23645}
+.v-short .verdict-title{color:#7a1d1d}
+.v-partial{background:#1c1a10;border-color:#f0b90b55;color:#f0b90b}
+.v-partial .verdict-title{color:#7a5e0d}
+.risk-row{display:flex;gap:6px;margin-top:10px}
+.risk-pill{flex:1;background:#1e222d;border-radius:3px;padding:6px 8px;border:1px solid #2a2e39}
+.risk-pill-label{font-size:9px;color:#4c5060;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.risk-pill-val{font-size:11px;font-weight:700;color:#d1d4dc}
+.tv-footer{background:#161a25;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2a2e39}
+.footer-label{font-size:9px;color:#4c5060;letter-spacing:0.5px}
+.reset-btn{font-size:9px;color:#787b86;cursor:pointer;padding:2px 8px;border:1px solid #2a2e39;border-radius:2px;background:transparent;letter-spacing:0.5px;transition:all 0.15s}
+.reset-btn:hover{color:#d1d4dc;border-color:#787b86}
+.filter-row{display:flex;gap:6px;margin-bottom:10px}
+.filter-btn{font-size:9px;letter-spacing:0.8px;padding:3px 10px;border-radius:2px;cursor:pointer;border:1px solid #2a2e39;background:#1e222d;color:#787b86;transition:all 0.15s}
+.filter-btn.active-long{background:#0d3d2e;color:#26a69a;border-color:#26a69a55}
+.filter-btn.active-short{background:#3d0d0d;color:#f23645;border-color:#f2364555}
+.filter-btn:hover{color:#d1d4dc}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Checklist interactive de stratégie de trading — EMA + RSI + Structure de prix</h2>
+
+<div class="tv-panel">
+  <div class="tv-header">
+    <div class="tv-title">
+      <span class="tv-dot green" id="hdr-dot"></span>
+      EMA+RSI Strategy — 30m
+    </div>
+    <span class="tv-signal-badge badge-wait" id="hdr-badge">ATTENTE</span>
+  </div>
+
+  <div class="tv-tabs">
+    <div class="tv-tab active" onclick="switchTab('long')">LONG</div>
+    <div class="tv-tab" onclick="switchTab('short')">SHORT</div>
+    <div class="tv-tab" onclick="switchTab('risk')">RISQUE</div>
+  </div>
+
+  <div class="tv-body">
+
+    <div id="tab-long">
+      <div class="section-label">Conditions d'entrée</div>
+      <div class="check-row" id="row-l0" onclick="toggle('l0')">
+        <div class="check-box" id="cb-l0"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">EMA 20 <span style="color:#26a69a">au-dessus</span> de EMA 50</span>
+        <span class="check-status st-wait" id="st-l0">—</span>
+      </div>
+      <div class="check-row" id="row-l1" onclick="toggle('l1')">
+        <div class="check-box" id="cb-l1"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Prix revient tester l'EMA 20 (pullback)</span>
+        <span class="check-status st-wait" id="st-l1">—</span>
+      </div>
+      <div class="check-row" id="row-l2" onclick="toggle('l2')">
+        <div class="check-box" id="cb-l2"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">RSI repasse <span style="color:#26a69a">au-dessus de 45</span> après passage sous</span>
+        <span class="check-status st-wait" id="st-l2">—</span>
+      </div>
+      <div class="check-row" id="row-l3" onclick="toggle('l3')">
+        <div class="check-box" id="cb-l3"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Bougie de confirmation (englobante, marteau…)</span>
+        <span class="check-status st-wait" id="st-l3">—</span>
+      </div>
+
+      <div class="tv-divider"></div>
+      <div class="section-label">Filtres à éviter</div>
+      <div class="check-row" id="row-l4" onclick="toggle('l4')">
+        <div class="check-box" id="cb-l4"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Aucune news majeure imminente (NFP, Fed…)</span>
+        <span class="check-status st-wait" id="st-l4">—</span>
+      </div>
+      <div class="check-row" id="row-l5" onclick="toggle('l5')">
+        <div class="check-box" id="cb-l5"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">EMAs non à plat (pas de range)</span>
+        <span class="check-status st-wait" id="st-l5">—</span>
+      </div>
+      <div class="check-row" id="row-l6" onclick="toggle('l6')">
+        <div class="check-box" id="cb-l6"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">RSI hors zone extrême (pas &gt;70 ou &lt;30)</span>
+        <span class="check-status st-wait" id="st-l6">—</span>
+      </div>
+      <div class="check-row" id="row-l7" onclick="toggle('l7')">
+        <div class="check-box" id="cb-l7"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Session active : Londres / New York</span>
+        <span class="check-status st-wait" id="st-l7">—</span>
+      </div>
+
+      <div class="score-bar-wrap">
+        <div class="score-row">
+          <span class="score-label">SCORE</span>
+          <span class="score-val" id="score-val-l">0 / 8</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" id="score-bar-l" style="width:0%;background:#26a69a"></div></div>
+      </div>
+      <div class="verdict-box v-wait" id="verdict-l">
+        <div class="verdict-title">Signal</div>
+        <div class="verdict-main" id="verdict-text-l">EN ATTENTE</div>
+      </div>
+    </div>
+
+    <div id="tab-short" style="display:none">
+      <div class="section-label">Conditions d'entrée</div>
+      <div class="check-row" id="row-s0" onclick="toggle('s0')">
+        <div class="check-box" id="cb-s0"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">EMA 20 <span style="color:#f23645">en-dessous</span> de EMA 50</span>
+        <span class="check-status st-wait" id="st-s0">—</span>
+      </div>
+      <div class="check-row" id="row-s1" onclick="toggle('s1')">
+        <div class="check-box" id="cb-s1"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Prix remonte tester l'EMA 20 (pullback)</span>
+        <span class="check-status st-wait" id="st-s1">—</span>
+      </div>
+      <div class="check-row" id="row-s2" onclick="toggle('s2')">
+        <div class="check-box" id="cb-s2"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">RSI repasse <span style="color:#f23645">sous 55</span> après passage dessus</span>
+        <span class="check-status st-wait" id="st-s2">—</span>
+      </div>
+      <div class="check-row" id="row-s3" onclick="toggle('s3')">
+        <div class="check-box" id="cb-s3"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Bougie de confirmation (englobante bearish, étoile…)</span>
+        <span class="check-status st-wait" id="st-s3">—</span>
+      </div>
+
+      <div class="tv-divider"></div>
+      <div class="section-label">Filtres à éviter</div>
+      <div class="check-row" id="row-s4" onclick="toggle('s4')">
+        <div class="check-box" id="cb-s4"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Aucune news majeure imminente (NFP, Fed…)</span>
+        <span class="check-status st-wait" id="st-s4">—</span>
+      </div>
+      <div class="check-row" id="row-s5" onclick="toggle('s5')">
+        <div class="check-box" id="cb-s5"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">EMAs non à plat (pas de range)</span>
+        <span class="check-status st-wait" id="st-s5">—</span>
+      </div>
+      <div class="check-row" id="row-s6" onclick="toggle('s6')">
+        <div class="check-box" id="cb-s6"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">RSI hors zone extrême (pas &gt;70 ou &lt;30)</span>
+        <span class="check-status st-wait" id="st-s6">—</span>
+      </div>
+      <div class="check-row" id="row-s7" onclick="toggle('s7')">
+        <div class="check-box" id="cb-s7"><svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="check-label">Session active : Londres / New York</span>
+        <span class="check-status st-wait" id="st-s7">—</span>
+      </div>
+
+      <div class="score-bar-wrap">
+        <div class="score-row">
+          <span class="score-label">SCORE</span>
+          <span class="score-val" id="score-val-s">0 / 8</span>
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" id="score-bar-s" style="width:0%;background:#f23645"></div></div>
+      </div>
+      <div class="verdict-box v-wait" id="verdict-s">
+        <div class="verdict-title">Signal</div>
+        <div class="verdict-main" id="verdict-text-s">EN ATTENTE</div>
+      </div>
+    </div>
+
+    <div id="tab-risk" style="display:none">
+      <div class="section-label">Paramètres du trade</div>
+
+      <div style="margin-bottom:10px">
+        <div style="font-size:9px;color:#787b86;letter-spacing:1px;margin-bottom:4px">CAPITAL (€)</div>
+        <input type="number" id="inp-capital" value="10000" min="100" style="background:#1e222d;border:1px solid #2a2e39;color:#d1d4dc;font-size:12px;padding:6px 10px;border-radius:3px;width:100%;font-family:'Courier New',monospace;outline:none" oninput="calcRisk()">
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:9px;color:#787b86;letter-spacing:1px;margin-bottom:4px">RISQUE PAR TRADE (%)</div>
+        <input type="range" id="inp-risk" min="0.5" max="3" step="0.5" value="1" style="width:100%" oninput="calcRisk()">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#4c5060;margin-top:2px"><span>0.5%</span><span id="risk-pct-label" style="color:#d1d4dc;font-weight:700">1%</span><span>3%</span></div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:9px;color:#787b86;letter-spacing:1px;margin-bottom:4px">DISTANCE SL (pips)</div>
+        <input type="number" id="inp-sl" value="15" min="1" style="background:#1e222d;border:1px solid #2a2e39;color:#d1d4dc;font-size:12px;padding:6px 10px;border-radius:3px;width:100%;font-family:'Courier New',monospace;outline:none" oninput="calcRisk()">
+      </div>
+
+      <div class="tv-divider"></div>
+      <div class="section-label">Calcul automatique</div>
+      <div class="risk-row">
+        <div class="risk-pill">
+          <div class="risk-pill-label">RISQUE MAX</div>
+          <div class="risk-pill-val" id="r-max">€100</div>
+        </div>
+        <div class="risk-pill">
+          <div class="risk-pill-label">TP MIN (1:2)</div>
+          <div class="risk-pill-val" id="r-tp">30 pips</div>
+        </div>
+        <div class="risk-pill">
+          <div class="risk-pill-label">GAIN POTENTIEL</div>
+          <div class="risk-pill-val" id="r-gain" style="color:#26a69a">€200</div>
+        </div>
+      </div>
+
+      <div class="tv-divider"></div>
+      <div class="section-label">Journal du jour</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <div style="font-size:11px;color:#787b86">Trades pris :</div>
+        <div style="display:flex;gap:4px" id="trade-dots"></div>
+        <button onclick="addTrade()" style="font-size:10px;padding:2px 8px;background:#1e222d;border:1px solid #2a2e39;color:#787b86;border-radius:2px;cursor:pointer;letter-spacing:0.5px">+ Trade</button>
+        <button onclick="resetTrades()" style="font-size:10px;padding:2px 8px;background:transparent;border:1px solid #2a2e39;color:#4c5060;border-radius:2px;cursor:pointer">reset</button>
+      </div>
+      <div style="font-size:9px;color:#4c5060;letter-spacing:0.5px" id="trade-warn"></div>
+    </div>
+
+  </div>
+
+  <div class="tv-footer">
+    <span class="footer-label" id="footer-time">EMA+RSI v1.0 — 30min</span>
+    <button class="reset-btn" onclick="resetAll()">RESET ALL</button>
+  </div>
+</div>
+
+<script>
+const state = {
+  l: [false,false,false,false,false,false,false,false],
+  s: [false,false,false,false,false,false,false,false],
+  trades: 0,
+  tab: 'long'
+};
+
+function toggle(id) {
+  const side = id[0];
+  const idx = parseInt(id[1]);
+  const arr = state[side];
+  arr[idx] = !arr[idx];
+  const cb = document.getElementById('cb-'+id);
+  const st = document.getElementById('st-'+id);
+  const row = document.getElementById('row-'+id);
+  const isBear = side === 's';
+  if (arr[idx]) {
+    cb.classList.add('checked');
+    if(isBear) cb.classList.add('bear');
+    st.className = 'check-status st-ok';
+    st.textContent = 'OK';
+    row.classList.add('active-row');
+    if(isBear) row.classList.add('bear');
+  } else {
+    cb.classList.remove('checked','bear');
+    st.className = 'check-status st-wait';
+    st.textContent = '—';
+    row.classList.remove('active-row','bear');
+  }
+  updateScore(side);
+}
+
+function updateScore(side) {
+  const arr = state[side];
+  const total = arr.filter(Boolean).length;
+  const pct = Math.round(total / 8 * 100);
+  const isBear = side === 's';
+  const color = isBear ? '#f23645' : '#26a69a';
+
+  document.getElementById('score-val-'+side).textContent = total + ' / 8';
+  const bar = document.getElementById('score-bar-'+side);
+  bar.style.width = pct + '%';
+  bar.style.background = pct >= 75 ? color : pct >= 50 ? '#f0b90b' : '#363a45';
+
+  const vBox = document.getElementById('verdict-'+side);
+  const vText = document.getElementById('verdict-text-'+side);
+  const badge = document.getElementById('hdr-badge');
+  const dot = document.getElementById('hdr-dot');
+
+  const entry4 = arr[0] && arr[1] && arr[2] && arr[3];
+
+  if (total === 8) {
+    vBox.className = 'verdict-box ' + (isBear ? 'v-short' : 'v-long');
+    vText.textContent = isBear ? 'SIGNAL SHORT' : 'SIGNAL LONG';
+    if (state.tab === side) {
+      badge.className = 'tv-signal-badge ' + (isBear ? 'badge-short' : 'badge-long');
+      badge.textContent = isBear ? 'SHORT' : 'LONG';
+      dot.style.background = isBear ? '#f23645' : '#26a69a';
+    }
+  } else if (entry4 && total >= 5) {
+    vBox.className = 'verdict-box v-partial';
+    vText.textContent = 'QUASI VALIDE';
+    if (state.tab === side) {
+      badge.className = 'tv-signal-badge';
+      badge.style.cssText = 'background:#2a1f00;color:#f0b90b;border:1px solid #f0b90b55;font-size:10px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:1px';
+      badge.textContent = 'QUASI';
+      dot.style.background = '#f0b90b';
+    }
+  } else if (total === 0) {
+    vBox.className = 'verdict-box v-wait';
+    vText.textContent = 'EN ATTENTE';
+    if (state.tab === side) {
+      badge.className = 'tv-signal-badge badge-wait';
+      badge.textContent = 'ATTENTE';
+      badge.style.cssText = '';
+      dot.style.background = '#f23645';
+    }
+  } else {
+    vBox.className = 'verdict-box v-wait';
+    vText.textContent = total + '/8 — INCOMPLET';
+    if (state.tab === side) {
+      badge.className = 'tv-signal-badge badge-wait';
+      badge.textContent = 'ATTENTE';
+      badge.style.cssText = '';
+      dot.style.background = '#f23645';
+    }
+  }
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.getElementById('tab-long').style.display = tab === 'long' ? 'block' : 'none';
+  document.getElementById('tab-short').style.display = tab === 'short' ? 'block' : 'none';
+  document.getElementById('tab-risk').style.display = tab === 'risk' ? 'block' : 'none';
+  document.querySelectorAll('.tv-tab').forEach((t,i) => {
+    t.classList.remove('active');
+    if((i===0&&tab==='long')||(i===1&&tab==='short')||(i===2&&tab==='risk')) t.classList.add('active');
+  });
+  if(tab !== 'risk') updateScore(tab === 'long' ? 'l' : 's');
+}
+
+function calcRisk() {
+  const cap = parseFloat(document.getElementById('inp-capital').value) || 0;
+  const rPct = parseFloat(document.getElementById('inp-risk').value) || 1;
+  const sl = parseFloat(document.getElementById('inp-sl').value) || 1;
+  document.getElementById('risk-pct-label').textContent = rPct.toFixed(1) + '%';
+  const riskAmt = Math.round(cap * rPct / 100);
+  const gain = Math.round(riskAmt * 2);
+  const tp = Math.round(sl * 2);
+  document.getElementById('r-max').textContent = '€' + riskAmt.toLocaleString();
+  document.getElementById('r-tp').textContent = tp + ' pips';
+  document.getElementById('r-gain').textContent = '€' + gain.toLocaleString();
+}
+
+function renderDots() {
+  const wrap = document.getElementById('trade-dots');
+  const warn = document.getElementById('trade-warn');
+  wrap.innerHTML = '';
+  for(let i=0;i<3;i++) {
+    const d = document.createElement('div');
+    d.style.cssText = 'width:12px;height:12px;border-radius:50%;border:1px solid #2a2e39;background:' + (i < state.trades ? '#26a69a' : '#1e222d');
+    wrap.appendChild(d);
+  }
+  warn.textContent = state.trades >= 3 ? 'LIMITE JOURNALIERE ATTEINTE — Stoppe le trading.' : state.trades === 2 ? 'Dernier trade autorisé pour aujourd\'hui.' : '';
+  warn.style.color = state.trades >= 3 ? '#f23645' : '#f0b90b';
+}
+
+function addTrade() {
+  if(state.trades < 3) { state.trades++; renderDots(); }
+}
+
+function resetTrades() {
+  state.trades = 0; renderDots();
+}
+
+function resetAll() {
+  state.l.fill(false); state.s.fill(false);
+  ['l0','l1','l2','l3','l4','l5','l6','l7','s0','s1','s2','s3','s4','s5','s6','s7'].forEach(id => {
+    const cb = document.getElementById('cb-'+id);
+    const st = document.getElementById('st-'+id);
+    const row = document.getElementById('row-'+id);
+    cb.classList.remove('checked','bear');
+    st.className = 'check-status st-wait'; st.textContent = '—';
+    row.classList.remove('active-row','bear');
+  });
+  updateScore('l'); updateScore('s');
+}
+
+calcRisk(); renderDots();
+
+const now = new Date();
+document.getElementById('footer-time').textContent = now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + ' — EUR/USD 30m';
+</script>
